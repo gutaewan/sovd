@@ -1,0 +1,15 @@
+name: operation-timeout
+entities:
+  - id: central-hpc
+    type: component
+    name: Central HPC
+    behavior: timeout
+    faults: []
+    data: []
+    operations:
+      - id: self-test
+        name: Run self-test
+        durationMs: 1000
+        result:
+          passed: false
+

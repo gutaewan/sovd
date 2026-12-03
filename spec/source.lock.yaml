@@ -1,0 +1,13 @@
+schemaVersion: 1
+standard:
+  id: ISO 17978-3:2026
+  edition: 1
+  published: 2026-03
+  landingPage: https://www.iso.org/standard/86587.html
+  maintenancePortal: https://standards.iso.org/iso/17978/-3/ed-1/en
+contract:
+  localPath: spec/local
+  sha256: null
+  status: not-vendored
+  note: Verify the applicable licence before storing or generating from ISO content.
+

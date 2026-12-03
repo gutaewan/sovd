@@ -1,0 +1,57 @@
+name: demo-vehicle
+entities:
+  - id: central-hpc
+    type: component
+    name: Central HPC
+    behavior: online
+    faults: []
+    data:
+      - id: cpu-load
+        name: CPU load
+        value: 23
+        unit: percent
+        writable: false
+      - id: diagnostic-mode
+        name: Diagnostic mode
+        value: normal
+        writable: true
+    operations:
+      - id: self-test
+        name: Run self-test
+        durationMs: 1000
+        result:
+          passed: true
+  - id: battery-ecu
+    type: component
+    name: Battery Management ECU
+    behavior: online
+    faults:
+      - id: fault-p0a80
+        code: P0A80
+        name: Replace hybrid battery pack
+        severity: warning
+        status: active
+    data:
+      - id: state-of-charge
+        name: State of charge
+        value: 78
+        unit: percent
+        writable: true
+      - id: pack-voltage
+        name: Pack voltage
+        value: 355.2
+        unit: V
+        writable: false
+    operations: []
+  - id: body-ecu
+    type: component
+    name: Body Control ECU
+    behavior: online
+    faults: []
+    data:
+      - id: door-lock-state
+        name: Door lock state
+        value: locked
+        writable: true
+    operations: []
+

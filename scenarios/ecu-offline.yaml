@@ -1,0 +1,20 @@
+name: ecu-offline
+entities:
+  - id: battery-ecu
+    type: component
+    name: Battery Management ECU
+    behavior: offline
+    faults:
+      - id: fault-p0a80
+        code: P0A80
+        name: Replace hybrid battery pack
+        severity: warning
+        status: active
+    data:
+      - id: state-of-charge
+        name: State of charge
+        value: 78
+        unit: percent
+        writable: true
+    operations: []
+

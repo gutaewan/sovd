@@ -1,0 +1,61 @@
+schemaVersion: 1
+profile: sovd-poc
+baseline: ISO 17978-3:2026
+operations:
+  - id: discoverCapabilities
+    method: GET
+    path: /capabilities
+    status: simulated
+  - id: listComponents
+    method: GET
+    path: /components
+    status: simulated
+  - id: getComponent
+    method: GET
+    path: /components/:componentId
+    status: simulated
+  - id: listFaults
+    method: GET
+    path: /components/:componentId/faults
+    status: simulated
+  - id: getFault
+    method: GET
+    path: /components/:componentId/faults/:faultId
+    status: simulated
+  - id: deleteFault
+    method: DELETE
+    path: /components/:componentId/faults/:faultId
+    status: simulated
+  - id: listDataResources
+    method: GET
+    path: /components/:componentId/data
+    status: simulated
+  - id: getDataResource
+    method: GET
+    path: /components/:componentId/data/:resourceId
+    status: simulated
+  - id: writeDataResource
+    method: PUT
+    path: /components/:componentId/data/:resourceId
+    status: simulated
+  - id: listOperations
+    method: GET
+    path: /components/:componentId/operations
+    status: simulated
+  - id: startOperation
+    method: POST
+    path: /components/:componentId/operations/:operationId/executions
+    status: simulated
+  - id: getOperationExecution
+    method: GET
+    path: /components/:componentId/operations/:operationId/executions/:executionId
+    status: simulated
+  - id: configureEntity
+    status: deferred
+  - id: softwareUpdate
+    status: excluded
+  - id: bulkData
+    status: excluded
+  - id: loggingAndScripts
+    status: excluded
+

@@ -1,0 +1,39 @@
+@baseUrl = http://127.0.0.1:3000
+@token = dev-token
+
+### Liveness
+GET {{baseUrl}}/healthz
+
+### Advertised PoC capabilities
+GET {{baseUrl}}/capabilities
+Authorization: Bearer {{token}}
+
+### Components
+GET {{baseUrl}}/components
+Authorization: Bearer {{token}}
+
+### Battery faults
+GET {{baseUrl}}/components/battery-ecu/faults
+Authorization: Bearer {{token}}
+
+### Delete the demo fault
+DELETE {{baseUrl}}/components/battery-ecu/faults/fault-p0a80
+Authorization: Bearer {{token}}
+
+### Read a data resource
+GET {{baseUrl}}/components/battery-ecu/data/state-of-charge
+Authorization: Bearer {{token}}
+
+### Write a data resource
+PUT {{baseUrl}}/components/battery-ecu/data/state-of-charge
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "value": 81
+}
+
+### Start an operation
+POST {{baseUrl}}/components/central-hpc/operations/self-test/executions
+Authorization: Bearer {{token}}
+

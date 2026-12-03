@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/sovd-poc/scenario.schema.json",
+  "title": "SOVD PoC simulator scenario",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "entities"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "entities": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/entity" }
+    }
+  },
+  "$defs": {
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "name", "behavior", "faults", "data", "operations"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "const": "component" },
+        "name": { "type": "string", "minLength": 1 },
+        "behavior": { "enum": ["online", "offline", "timeout"] },
+        "faults": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fault" }
+        },
+        "data": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/dataResource" }
+        },
+        "operations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/operation" }
+        }
+      }
+    },
+    "fault": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "code", "name", "severity", "status"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "code": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "severity": { "enum": ["info", "warning", "critical"] },
+        "status": { "enum": ["active", "stored"] }
+      }
+    },
+    "dataResource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "value", "writable"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "value": {},
+        "unit": { "type": "string" },
+        "writable": { "type": "boolean" }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "durationMs"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "durationMs": { "type": "integer", "minimum": 0 },
+        "result": {}
+      }
+    }
+  }
+}
+
