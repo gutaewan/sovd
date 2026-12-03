@@ -30,6 +30,10 @@
           "type": "array",
           "items": { "$ref": "#/$defs/dataResource" }
         },
+        "faultRules": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/faultRule" }
+        },
         "operations": {
           "type": "array",
           "items": { "$ref": "#/$defs/operation" }
@@ -57,7 +61,49 @@
         "name": { "type": "string", "minLength": 1 },
         "value": {},
         "unit": { "type": "string" },
-        "writable": { "type": "boolean" }
+        "writable": { "type": "boolean" },
+        "simulation": {
+          "oneOf": [
+            { "$ref": "#/$defs/linearSimulation" },
+            { "$ref": "#/$defs/sineSimulation" }
+          ]
+        }
+      }
+    },
+    "linearSimulation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ratePerSecond"],
+      "properties": {
+        "kind": { "const": "linear" },
+        "ratePerSecond": { "type": "number" },
+        "min": { "type": "number" },
+        "max": { "type": "number" }
+      }
+    },
+    "sineSimulation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "amplitude", "periodMs"],
+      "properties": {
+        "kind": { "const": "sine" },
+        "amplitude": { "type": "number" },
+        "periodMs": { "type": "number", "exclusiveMinimum": 0 },
+        "phaseRadians": { "type": "number" },
+        "min": { "type": "number" },
+        "max": { "type": "number" }
+      }
+    },
+    "faultRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "resourceId", "operator", "threshold", "fault"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "resourceId": { "type": "string", "minLength": 1 },
+        "operator": { "enum": ["gt", "gte", "lt", "lte"] },
+        "threshold": { "type": "number" },
+        "fault": { "$ref": "#/$defs/fault" }
       }
     },
     "operation": {

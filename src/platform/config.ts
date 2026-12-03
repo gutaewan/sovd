@@ -1,12 +1,18 @@
 import { resolve } from "node:path";
 
 export type AuthMode = "dev" | "off";
+export type BackendMode = "odx-otx" | "scenario";
 
 export interface AppConfig {
   host: string;
   port: number;
+  backendMode: BackendMode;
   scenarioPath: string;
   coveragePath: string;
+  odxPath: string;
+  otxPath: string;
+  diagnosticBindingsPath: string;
+  runtimeOverlayPath: string;
   logLevel: string;
   authMode: AuthMode;
   devToken: string;
@@ -32,6 +38,14 @@ function parseAuthMode(value: string | undefined): AuthMode {
   return mode;
 }
 
+function parseBackendMode(value: string | undefined): BackendMode {
+  const mode = value ?? "odx-otx";
+  if (mode !== "odx-otx" && mode !== "scenario") {
+    throw new Error(`BACKEND_MODE must be 'odx-otx' or 'scenario'; received ${value}`);
+  }
+  return mode;
+}
+
 export function loadConfig(
   env: NodeJS.ProcessEnv = process.env,
   cwd: string = process.cwd(),
@@ -50,8 +64,25 @@ export function loadConfig(
   return {
     host,
     port: parsePort(env.PORT),
+    backendMode: parseBackendMode(env.BACKEND_MODE),
     scenarioPath: resolve(cwd, env.SCENARIO_PATH ?? "scenarios/demo.yaml"),
     coveragePath: resolve(cwd, env.COVERAGE_PATH ?? "spec/coverage.yaml"),
+    odxPath: resolve(
+      cwd,
+      env.ODX_PATH ?? "diagnostics/fixtures/demo.odx-metadata.xml",
+    ),
+    otxPath: resolve(
+      cwd,
+      env.OTX_PATH ?? "diagnostics/fixtures/demo.otx-metadata.xml",
+    ),
+    diagnosticBindingsPath: resolve(
+      cwd,
+      env.DIAGNOSTIC_BINDINGS_PATH ?? "diagnostics/project.yaml",
+    ),
+    runtimeOverlayPath: resolve(
+      cwd,
+      env.RUNTIME_OVERLAY_PATH ?? "diagnostics/runtime/demo.yaml",
+    ),
     logLevel: env.LOG_LEVEL ?? "info",
     authMode,
     devToken,

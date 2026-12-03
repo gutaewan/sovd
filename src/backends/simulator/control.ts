@@ -53,15 +53,25 @@ export type SimulatorEventType =
   | "fault.activated"
   | "fault.cleared";
 
-export interface SimulatorEvent {
+interface SimulatorEventBase {
   sequence: number;
   timestamp: string;
-  type: SimulatorEventType;
   componentId: string;
-  resourceId?: string;
-  sample?: DataSample;
-  fault?: Fault;
 }
+
+export interface DataSampleEvent extends SimulatorEventBase {
+  type: "data.sample";
+  resourceId: string;
+  sample: DataSample;
+}
+
+export interface FaultEvent extends SimulatorEventBase {
+  type: "fault.activated" | "fault.cleared";
+  resourceId?: string;
+  fault: Fault;
+}
+
+export type SimulatorEvent = DataSampleEvent | FaultEvent;
 
 export interface SubscriptionFilter {
   componentIds?: string[];
@@ -79,6 +89,8 @@ export interface SimulatorSubscription {
 export interface SubscriptionBatch {
   subscriptionId: string;
   cursor: number;
+  revision: number;
+  currentTime: string;
   events: SimulatorEvent[];
 }
 

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<otx xmlns="http://iso.org/OTX/1.0.0"
+     id="otx.demo"
+     name="SOVD PoC Procedures"
+     package="example.sovd"
+     version="1.0.0"
+     timestamp="2026-12-04T00:00:00Z">
+  <procedures>
+    <procedure name="RunSelfTest" visibility="PUBLIC" id="proc.run-self-test">
+      <specification/>
+      <realisation>
+        <flow/>
+      </realisation>
+    </procedure>
+  </procedures>
+</otx>
+

@@ -1,5 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import type { DataAccess } from "../core/backend.ts";
+import {
+  dataResourceListSchema,
+  dataResourceSchema,
+  errorResponses,
+} from "./schemas.ts";
 
 interface ComponentParams {
   componentId: string;
@@ -44,7 +49,12 @@ const writeDataBodySchema = {
 export function registerDataRoutes(app: FastifyInstance, data: DataAccess): void {
   app.get<{ Params: ComponentParams }>(
     "/components/:componentId/data",
-    { schema: { params: componentParamsSchema } },
+    {
+      schema: {
+        params: componentParamsSchema,
+        response: { 200: dataResourceListSchema, ...errorResponses },
+      },
+    },
     async (request) => ({
       items: await data.listDataResources(request.params.componentId),
     }),
@@ -52,14 +62,25 @@ export function registerDataRoutes(app: FastifyInstance, data: DataAccess): void
 
   app.get<{ Params: DataParams }>(
     "/components/:componentId/data/:resourceId",
-    { schema: { params: dataParamsSchema } },
+    {
+      schema: {
+        params: dataParamsSchema,
+        response: { 200: dataResourceSchema, ...errorResponses },
+      },
+    },
     async (request) =>
       data.getDataResource(request.params.componentId, request.params.resourceId),
   );
 
   app.put<{ Params: DataParams; Body: WriteDataBody }>(
     "/components/:componentId/data/:resourceId",
-    { schema: { params: dataParamsSchema, body: writeDataBodySchema } },
+    {
+      schema: {
+        params: dataParamsSchema,
+        body: writeDataBodySchema,
+        response: { 200: dataResourceSchema, ...errorResponses },
+      },
+    },
     async (request) => {
       const resource = await data.writeDataResource(
         request.params.componentId,

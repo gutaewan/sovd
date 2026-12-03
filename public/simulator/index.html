@@ -23,7 +23,7 @@
       </div>
 
       <form id="connection-form" class="connection-form">
-        <label for="token-input">Development bearer token</label>
+        <label class="sr-only" for="token-input">Development bearer token</label>
         <div class="connection-row">
           <input
             id="token-input"
@@ -34,6 +34,9 @@
             spellcheck="false"
           />
           <button class="button button-primary" type="submit">Connect</button>
+          <button id="disconnect-button" class="button" type="button" disabled>
+            Disconnect
+          </button>
         </div>
         <div id="connection-status" class="connection-status" role="status">
           <span class="status-dot status-idle" aria-hidden="true"></span>
@@ -47,6 +50,16 @@
         <span class="metric-label">Scenario</span>
         <strong id="scenario-name">—</strong>
       </div>
+      <div class="metric metric-model" aria-label="Diagnostic model provenance">
+        <span class="metric-label">Diagnostic model</span>
+        <span class="model-status-line">
+          <strong id="model-profile">Loading provenance…</strong>
+          <span id="model-validation" class="model-validation">
+            metadata-subset / experimental
+          </span>
+        </span>
+        <span id="model-sources" class="model-sources">Checking ODX / OTX sources</span>
+      </div>
       <div class="metric">
         <span class="metric-label">Revision</span>
         <strong id="scenario-revision">—</strong>
@@ -55,7 +68,14 @@
         <span class="metric-label">Simulator time</span>
         <strong id="simulator-time">—</strong>
       </div>
+      <div class="metric metric-feed">
+        <span class="metric-label">Live feed</span>
+        <strong id="subscription-status" data-state="idle">Off</strong>
+      </div>
       <div class="experiment-actions">
+        <button id="workbench-button" class="button" type="button" disabled>
+          ODX / OTX
+        </button>
         <button id="refresh-button" class="button" type="button" disabled>Refresh</button>
         <button id="reset-button" class="button button-danger" type="button" disabled>
           Reset scenario
@@ -90,19 +110,149 @@
         </div>
       </section>
 
-      <aside class="panel activity-panel" aria-labelledby="activity-heading">
+      <aside class="panel snapshot-panel" aria-labelledby="snapshot-heading">
         <div class="panel-heading">
           <div>
-            <p class="panel-kicker">Observation</p>
-            <h2 id="activity-heading">Activity</h2>
+            <p class="panel-kicker">Selected component</p>
+            <h2 id="snapshot-heading">Live snapshot</h2>
           </div>
-          <button id="clear-log-button" class="text-button" type="button">Clear</button>
         </div>
-        <ol id="activity-log" class="activity-log">
-          <li class="empty-copy">Requests and experiment changes appear here.</li>
-        </ol>
+        <div id="component-overview" class="component-overview">
+          <p class="empty-copy">Select a component to inspect all live signals and faults.</p>
+        </div>
+        <details class="activity-drawer">
+          <summary>
+            <span>
+              <span class="drawer-title" id="activity-heading">Activity</span>
+              <span class="drawer-copy">Requests and simulator events</span>
+            </span>
+          </summary>
+          <div class="activity-toolbar">
+            <span>Latest 60 entries</span>
+            <button id="clear-log-button" class="text-button" type="button">Clear</button>
+          </div>
+          <ol id="activity-log" class="activity-log" aria-labelledby="activity-heading">
+            <li class="empty-copy">Requests, samples, and experiment changes appear here.</li>
+          </ol>
+        </details>
       </aside>
     </main>
+
+    <dialog
+      id="diagnostic-workbench"
+      class="diagnostic-workbench"
+      aria-labelledby="workbench-heading"
+    >
+      <div class="workbench-shell">
+        <header class="workbench-header">
+          <div>
+            <p class="panel-kicker">Diagnostic model source</p>
+            <h2 id="workbench-heading">ODX / OTX Workbench</h2>
+            <p>
+              View, edit, and validate the configured XML files against the implemented
+              <strong>metadata-subset</strong> profile.
+            </p>
+          </div>
+          <button
+            id="workbench-close-button"
+            class="icon-button"
+            type="button"
+            aria-label="Close diagnostic model workbench"
+          >
+            ×
+          </button>
+        </header>
+
+        <div class="workbench-tabs" role="tablist" aria-label="Diagnostic document type">
+          <button
+            id="workbench-tab-odx"
+            class="workbench-tab"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="workbench-panel"
+            data-document-kind="odx"
+          >
+            ODX definition
+          </button>
+          <button
+            id="workbench-tab-otx"
+            class="workbench-tab"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="workbench-panel"
+            data-document-kind="otx"
+          >
+            OTX structure
+          </button>
+          <span id="workbench-state" class="workbench-state" data-state="idle">
+            Not loaded
+          </span>
+        </div>
+
+        <section id="workbench-panel" class="workbench-panel" role="tabpanel">
+          <aside class="workbench-inspector" aria-labelledby="outline-heading">
+            <div class="workbench-meta">
+              <span id="workbench-kind">ODX</span>
+              <span id="workbench-version">version —</span>
+              <span id="workbench-size">0 B</span>
+            </div>
+            <h3 id="outline-heading">Structure</h3>
+            <div id="workbench-outline" class="workbench-outline">
+              <p class="empty-copy">Open the workbench to load the configured source.</p>
+            </div>
+            <h3>Validation</h3>
+            <div id="workbench-validation" class="workbench-validation" role="status">
+              <p class="empty-copy">Validation has not run.</p>
+            </div>
+          </aside>
+
+          <div class="workbench-editor-pane">
+            <div class="editor-heading">
+              <label for="workbench-editor">XML source</label>
+              <code id="workbench-sha" title="Source SHA-256">sha256: —</code>
+            </div>
+            <textarea
+              id="workbench-editor"
+              class="xml-editor"
+              aria-describedby="workbench-editor-note"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              wrap="off"
+              disabled
+            ></textarea>
+            <p id="workbench-editor-note" class="workbench-note">
+              Saving updates the configured source file. The running simulator keeps its
+              imported model until the server is restarted.
+            </p>
+          </div>
+        </section>
+
+        <footer class="workbench-footer">
+          <p id="workbench-message" class="workbench-message" aria-live="polite">
+            Connect to load diagnostic documents.
+          </p>
+          <div class="workbench-actions">
+            <button id="workbench-reload-button" class="button" type="button" disabled>
+              Reload source
+            </button>
+            <button id="workbench-validate-button" class="button" type="button" disabled>
+              Validate draft
+            </button>
+            <button
+              id="workbench-save-button"
+              class="button button-primary"
+              type="button"
+              disabled
+            >
+              Save validated draft
+            </button>
+          </div>
+        </footer>
+      </div>
+    </dialog>
 
     <div id="announcer" class="sr-only" aria-live="polite"></div>
   </body>

@@ -1,0 +1,632 @@
+openapi: 3.1.0
+info:
+  title: SOVD PoC Functional and Formal HTTP Profile
+  version: 0.1.0
+  description: >-
+    Machine-readable contract for the repository's provisional SOVD-style public
+    HTTP surface. It preserves functional separation and formal request/response
+    shapes but makes no ISO 17978 conformity, equivalence, certification, or
+    interoperability claim.
+x-profile-id: sovd-poc
+x-profile-status: experimental-functional-formal
+x-functional-reference: ISO 17978-2:2026
+x-reference-baseline: ISO 17978-3:2026
+x-contract-authority: sovd-poc-project
+x-normative-for-iso: false
+x-conformity-assessment: out-of-scope
+x-iso-17978-conformance-claim: none
+x-excluded-surfaces:
+  - /healthz
+  - /readyz
+  - /simulator
+  - /simulator/api/*
+servers:
+  - url: http://127.0.0.1:3000
+security:
+  - bearerAuth: []
+tags:
+  - name: Capabilities
+  - name: Components
+  - name: Faults
+  - name: Data
+  - name: Operations
+paths:
+  /capabilities:
+    get:
+      operationId: discoverCapabilities
+      tags: [Capabilities]
+      summary: Read the provisional online capability manifest
+      responses:
+        "200":
+          description: Capability manifest
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CapabilityDocument"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /components:
+    get:
+      operationId: listComponents
+      tags: [Components]
+      summary: List diagnostic components
+      responses:
+        "200":
+          description: Component collection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntityList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /components/{componentId}:
+    parameters:
+      - $ref: "#/components/parameters/ComponentId"
+    get:
+      operationId: getComponent
+      tags: [Components]
+      summary: Read one diagnostic component
+      responses:
+        "200":
+          description: Component
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Entity"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Offline"
+        "504":
+          $ref: "#/components/responses/Timeout"
+  /components/{componentId}/faults:
+    parameters:
+      - $ref: "#/components/parameters/ComponentId"
+    get:
+      operationId: listFaults
+      tags: [Faults]
+      summary: List component faults
+      responses:
+        "200":
+          description: Fault collection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FaultList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Offline"
+        "504":
+          $ref: "#/components/responses/Timeout"
+  /components/{componentId}/faults/{faultId}:
+    parameters:
+      - $ref: "#/components/parameters/ComponentId"
+      - $ref: "#/components/parameters/FaultId"
+    get:
+      operationId: getFault
+      tags: [Faults]
+      summary: Read one component fault
+      responses:
+        "200":
+          description: Fault
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Fault"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Offline"
+        "504":
+          $ref: "#/components/responses/Timeout"
+    delete:
+      operationId: deleteFault
+      tags: [Faults]
+      summary: Delete one component fault
+      responses:
+        "204":
+          description: Fault deleted
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Offline"
+        "504":
+          $ref: "#/components/responses/Timeout"
+  /components/{componentId}/data:
+    parameters:
+      - $ref: "#/components/parameters/ComponentId"
+    get:
+      operationId: listDataResources
+      tags: [Data]
+      summary: List component data resources
+      responses:
+        "200":
+          description: Data resource collection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataResourceList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Offline"
+        "504":
+          $ref: "#/components/responses/Timeout"
+  /components/{componentId}/data/{resourceId}:
+    parameters:
+      - $ref: "#/components/parameters/ComponentId"
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: getDataResource
+      tags: [Data]
+      summary: Read one component data resource
+      responses:
+        "200":
+          description: Data resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataResource"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Offline"
+        "504":
+          $ref: "#/components/responses/Timeout"
+    put:
+      operationId: writeDataResource
+      tags: [Data]
+      summary: Write one component data resource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WriteDataRequest"
+      responses:
+        "200":
+          description: Updated data resource
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataResource"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "501":
+          $ref: "#/components/responses/NotSupported"
+        "503":
+          $ref: "#/components/responses/Offline"
+        "504":
+          $ref: "#/components/responses/Timeout"
+  /components/{componentId}/operations:
+    parameters:
+      - $ref: "#/components/parameters/ComponentId"
+    get:
+      operationId: listOperations
+      tags: [Operations]
+      summary: List component operations
+      responses:
+        "200":
+          description: Operation collection
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OperationList"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Offline"
+        "504":
+          $ref: "#/components/responses/Timeout"
+  /components/{componentId}/operations/{operationId}/executions:
+    parameters:
+      - $ref: "#/components/parameters/ComponentId"
+      - $ref: "#/components/parameters/OperationId"
+    post:
+      operationId: startOperation
+      tags: [Operations]
+      summary: Start an operation execution
+      responses:
+        "202":
+          description: Execution accepted
+          headers:
+            Location:
+              description: Execution status resource
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Execution"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "501":
+          $ref: "#/components/responses/NotSupported"
+        "503":
+          $ref: "#/components/responses/Offline"
+        "504":
+          $ref: "#/components/responses/Timeout"
+  /components/{componentId}/operations/{operationId}/executions/{executionId}:
+    parameters:
+      - $ref: "#/components/parameters/ComponentId"
+      - $ref: "#/components/parameters/OperationId"
+      - $ref: "#/components/parameters/ExecutionId"
+    get:
+      operationId: getOperationExecution
+      tags: [Operations]
+      summary: Read one operation execution
+      responses:
+        "200":
+          description: Execution
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Execution"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "503":
+          $ref: "#/components/responses/Offline"
+        "504":
+          $ref: "#/components/responses/Timeout"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: development-token
+      description: Local development bearer token; not a production identity profile.
+  parameters:
+    ComponentId:
+      name: componentId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    FaultId:
+      name: faultId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    ResourceId:
+      name: resourceId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    OperationId:
+      name: operationId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    ExecutionId:
+      name: executionId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+  responses:
+    BadRequest:
+      description: Invalid request or argument
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Unauthorized:
+      description: Missing or invalid development bearer token
+      headers:
+        WWW-Authenticate:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Conflict:
+      description: Resource conflict
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    NotSupported:
+      description: Operation not supported
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Offline:
+      description: Component offline
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+    Timeout:
+      description: Backend timeout
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorEnvelope"
+  schemas:
+    CapabilityOperation:
+      type: object
+      additionalProperties: false
+      required: [id, method, path, status]
+      properties:
+        id:
+          type: string
+          minLength: 1
+        method:
+          type: string
+          enum: [GET, POST, PUT, DELETE]
+        path:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          const: simulated
+    CapabilityDocument:
+      type: object
+      additionalProperties: false
+      required: [profile, baseline, items]
+      properties:
+        profile:
+          type: string
+          const: sovd-poc
+        baseline:
+          type: string
+          minLength: 1
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CapabilityOperation"
+    Entity:
+      type: object
+      additionalProperties: false
+      required: [id, type, name, availability, capabilities]
+      properties:
+        id:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          const: component
+        name:
+          type: string
+          minLength: 1
+        availability:
+          type: string
+          enum: [online, offline]
+        capabilities:
+          type: array
+          uniqueItems: true
+          items:
+            type: string
+            enum: [faults, data, operations]
+      example:
+        id: battery-ecu
+        type: component
+        name: Battery Management ECU
+        availability: online
+        capabilities: [faults, data, operations]
+    EntityList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Entity"
+    Fault:
+      type: object
+      additionalProperties: false
+      required: [id, code, name, severity, status]
+      properties:
+        id:
+          type: string
+          minLength: 1
+        code:
+          type: string
+          minLength: 1
+        name:
+          type: string
+          minLength: 1
+        severity:
+          type: string
+          enum: [info, warning, critical]
+        status:
+          type: string
+          enum: [active, stored]
+      example:
+        id: fault-p0a80
+        code: P0A80
+        name: Replace hybrid battery pack
+        severity: warning
+        status: active
+    FaultList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Fault"
+    DataResource:
+      type: object
+      additionalProperties: false
+      required: [id, name, value, writable, timestamp, quality, sequence]
+      properties:
+        id:
+          type: string
+          minLength: 1
+        name:
+          type: string
+          minLength: 1
+        value: {}
+        unit:
+          type: string
+          minLength: 1
+        writable:
+          type: boolean
+        timestamp:
+          type: string
+          format: date-time
+        quality:
+          type: string
+          enum: [good, uncertain, bad]
+        sequence:
+          type: integer
+          minimum: 0
+      example:
+        id: state-of-charge
+        name: State of charge
+        value: 78
+        unit: percent
+        writable: true
+        timestamp: "2026-12-03T00:00:00.000Z"
+        quality: good
+        sequence: 1
+    DataResourceList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DataResource"
+    WriteDataRequest:
+      type: object
+      additionalProperties: false
+      required: [value]
+      properties:
+        value: {}
+      example:
+        value: 81
+    OperationDefinition:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          minLength: 1
+        name:
+          type: string
+          minLength: 1
+      example:
+        id: self-test
+        name: RunSelfTest
+    OperationList:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OperationDefinition"
+    ExecutionError:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          minLength: 1
+        message:
+          type: string
+          minLength: 1
+    Execution:
+      type: object
+      additionalProperties: false
+      required: [id, entityId, operationId, state, startedAt]
+      properties:
+        id:
+          type: string
+          minLength: 1
+        entityId:
+          type: string
+          minLength: 1
+        operationId:
+          type: string
+          minLength: 1
+        state:
+          type: string
+          enum: [running, succeeded, failed]
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        result: {}
+        error:
+          $ref: "#/components/schemas/ExecutionError"
+      example:
+        id: exec-0001
+        entityId: central-hpc
+        operationId: self-test
+        state: running
+        startedAt: "2026-12-03T00:00:00.000Z"
+    ErrorDetail:
+      type: object
+      additionalProperties: false
+      required: [code, message, requestId]
+      properties:
+        code:
+          type: string
+          minLength: 1
+        message:
+          type: string
+          minLength: 1
+        requestId:
+          type: string
+          minLength: 1
+    ErrorEnvelope:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          $ref: "#/components/schemas/ErrorDetail"

@@ -1,0 +1,60 @@
+profile: odx-otx-import-v1
+components:
+  - id: central-hpc
+    behavior: online
+    values:
+      cpu-load: 23
+      diagnostic-mode: normal
+    faults: []
+    simulations:
+      - resourceId: cpu-load
+        definition:
+          kind: sine
+          amplitude: 18
+          periodMs: 6000
+          min: 0
+          max: 100
+  - id: battery-ecu
+    behavior: online
+    values:
+      state-of-charge: 78
+      pack-voltage: 355.2
+      cell-voltage-delta: 0.06
+    faults:
+      - id: fault-p0a80
+        status: active
+    simulations:
+      - resourceId: state-of-charge
+        definition:
+          kind: linear
+          ratePerSecond: -0.1
+          min: 0
+          max: 100
+      - resourceId: pack-voltage
+        definition:
+          kind: sine
+          amplitude: 2.4
+          periodMs: 8000
+      - resourceId: cell-voltage-delta
+        definition:
+          kind: sine
+          amplitude: 0.08
+          periodMs: 8000
+          min: 0
+    faultRules:
+      - id: cell-voltage-imbalance
+        resourceId: cell-voltage-delta
+        operator: gt
+        threshold: 0.12
+        faultId: auto-cell-voltage-imbalance
+  - id: body-ecu
+    behavior: online
+    values:
+      door-lock-state: locked
+    faults: []
+operations:
+  - id: self-test
+    durationMs: 1000
+    result:
+      passed: true
+

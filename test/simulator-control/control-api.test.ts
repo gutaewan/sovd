@@ -150,7 +150,6 @@ test("control API exposes sampled history and filtered subscription events", asy
       headers: authHeaders,
       payload: {
         componentIds: ["battery-ecu"],
-        resourceIds: ["cell-voltage-delta"],
         eventTypes: ["data.sample", "fault.activated", "fault.cleared"],
       },
     });

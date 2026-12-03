@@ -25,3 +25,20 @@ test("non-loopback binding accepts an explicit development token", () => {
   assert.equal(config.devToken, "local-secret");
 });
 
+test("ODX/OTX import-backed simulator is the default backend", () => {
+  const config = loadConfig({}, "/workspace");
+  assert.equal(config.backendMode, "odx-otx");
+  assert.equal(
+    config.odxPath,
+    "/workspace/diagnostics/fixtures/demo.odx-metadata.xml",
+  );
+  assert.equal(config.diagnosticBindingsPath, "/workspace/diagnostics/project.yaml");
+});
+
+test("backend mode rejects unknown values", () => {
+  assert.throws(
+    () => loadConfig({ BACKEND_MODE: "odx" }, process.cwd()),
+    /BACKEND_MODE must be 'odx-otx' or 'scenario'/,
+  );
+});
+

@@ -1,0 +1,51 @@
+profile: odx-otx-import-v1
+projectName: odx-otx-demo-vehicle
+entities:
+  - id: central-hpc
+    odxVariantRef: BV.CentralHpc
+    data:
+      - id: cpu-load
+        odxDopRef: DOP.CpuLoad
+        readServiceRef: SVC.ReadCpuLoad
+      - id: diagnostic-mode
+        odxDopRef: DOP.DiagnosticMode
+        readServiceRef: SVC.ReadDiagnosticMode
+        writeServiceRef: SVC.WriteDiagnosticMode
+    faults: []
+  - id: battery-ecu
+    odxVariantRef: BV.BatteryEcu
+    faultServices:
+      readServiceRef: SVC.ReadDtcs
+      clearServiceRef: SVC.ClearDtcs
+    data:
+      - id: state-of-charge
+        odxDopRef: DOP.StateOfCharge
+        readServiceRef: SVC.ReadSoc
+        writeServiceRef: SVC.WriteSoc
+      - id: pack-voltage
+        odxDopRef: DOP.PackVoltage
+        readServiceRef: SVC.ReadPackVoltage
+      - id: cell-voltage-delta
+        odxDopRef: DOP.CellVoltageDelta
+        readServiceRef: SVC.ReadCellVoltageDelta
+    faults:
+      - id: fault-p0a80
+        odxDtcRef: DTC.P0A80
+        severity: warning
+      - id: auto-cell-voltage-imbalance
+        odxDtcRef: DTC.P0C01
+        severity: critical
+  - id: body-ecu
+    odxVariantRef: BV.BodyEcu
+    data:
+      - id: door-lock-state
+        odxDopRef: DOP.DoorLockState
+        readServiceRef: SVC.ReadDoorLockState
+        writeServiceRef: SVC.WriteDoorLockState
+    faults: []
+operations:
+  - id: self-test
+    entityId: central-hpc
+    odxServiceRef: SVC.RunSelfTest
+    otxProcedureRef: proc.run-self-test
+

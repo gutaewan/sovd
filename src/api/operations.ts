@@ -1,5 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import type { OperationService } from "../core/operation-service.ts";
+import {
+  errorResponses,
+  executionSchema,
+  operationListSchema,
+} from "./schemas.ts";
 
 interface ComponentParams {
   componentId: string;
@@ -49,13 +54,23 @@ export function registerOperationRoutes(
 ): void {
   app.get<{ Params: ComponentParams }>(
     "/components/:componentId/operations",
-    { schema: { params: componentParamsSchema } },
+    {
+      schema: {
+        params: componentParamsSchema,
+        response: { 200: operationListSchema, ...errorResponses },
+      },
+    },
     async (request) => ({ items: await operations.list(request.params.componentId) }),
   );
 
   app.post<{ Params: OperationParams }>(
     "/components/:componentId/operations/:operationId/executions",
-    { schema: { params: operationParamsSchema } },
+    {
+      schema: {
+        params: operationParamsSchema,
+        response: { 202: executionSchema, ...errorResponses },
+      },
+    },
     async (request, reply) => {
       const { componentId, operationId } = request.params;
       const execution = await operations.start(componentId, operationId);
@@ -70,7 +85,12 @@ export function registerOperationRoutes(
 
   app.get<{ Params: ExecutionParams }>(
     "/components/:componentId/operations/:operationId/executions/:executionId",
-    { schema: { params: executionParamsSchema } },
+    {
+      schema: {
+        params: executionParamsSchema,
+        response: { 200: executionSchema, ...errorResponses },
+      },
+    },
     async (request) => {
       const { componentId, operationId, executionId } = request.params;
       return operations.get(componentId, operationId, executionId);

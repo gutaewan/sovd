@@ -1,0 +1,155 @@
+schemaVersion: 1
+profile: sovd-poc-functional-formal-v1
+reference:
+  family: ISO 17978
+  functional:
+    standard: ISO 17978-2:2026
+    role: functional-reference
+  formal:
+    standard: ISO 17978-3:2026
+    role: api-reference
+  normativeContractInstalled: false
+  normativeForIso: false
+scope:
+  conformityAssessment: out-of-scope
+  interoperabilityClaim: none
+claims:
+  conformity: false
+  certification: false
+contract:
+  id: sovd-poc
+  document: spec/sovd-poc.openapi.yaml
+  transport: HTTP
+  representation: JSON
+  routeInventory: spec/coverage.yaml
+  schemaAuthority: project-openapi-and-fastify-runtime-json-schema
+  stability: provisional
+  evidence:
+    - src/api/schemas.ts
+    - test/contract/openapi-profile.test.ts
+    - test/contract/functional-profile.test.ts
+  rule: >-
+    Functional behavior and message form remain machine-checked even though no
+    ISO 17978 conformity decision is made.
+boundaries:
+  projectExtensions:
+    - id: sampled-data-metadata
+      status: project-extension
+      description: timestamp, quality and sequence on sampled data resources
+    - id: simulator-history-and-subscription
+      status: project-extension
+      description: cursor polling, sample history and causal fault events below /simulator/api
+  deferredOperationIds:
+    - configureEntity
+    - manageTriggersAndSubscriptions
+  excludedOperationIds:
+    - softwareUpdate
+    - bulkData
+    - loggingAndScripts
+  notImplemented:
+    - server-discovery
+    - offline-capability-description
+areas:
+  - id: capability-description
+    implementationStatus: partial-provisional
+    limitations:
+      - Online project profile only; no server discovery or offline capability document.
+    functionalIntent:
+      - Publish the operations implemented by the active PoC profile.
+    formalRules:
+      - Return a JSON object with an items array in coverage-file order.
+      - Advertise only operations whose coverage status is simulated.
+    operationIds:
+      - discoverCapabilities
+    evidence:
+      - src/api/capabilities.ts
+      - test/contract/coverage.test.ts
+
+  - id: entity-discovery
+    implementationStatus: partial-provisional
+    limitations:
+      - Component entities only.
+    functionalIntent:
+      - List configured diagnostic components.
+      - Resolve one component by stable identifier.
+    formalRules:
+      - Use componentId as the path identifier.
+      - Return typed component resources in JSON.
+    operationIds:
+      - listComponents
+      - getComponent
+    evidence:
+      - src/api/entities.ts
+      - test/e2e/demo-flow.test.ts
+
+  - id: fault-management
+    implementationStatus: partial-provisional
+    limitations:
+      - No standardized fault environment data.
+    functionalIntent:
+      - List and inspect component faults.
+      - Delete a selected fault from the simulator state.
+    formalRules:
+      - Scope fault resources below componentId and faultId path parameters.
+      - Use the common JSON error envelope for backend failures.
+    operationIds:
+      - listFaults
+      - getFault
+      - deleteFault
+    evidence:
+      - src/api/faults.ts
+      - test/e2e/demo-flow.test.ts
+
+  - id: data-resources
+    implementationStatus: partial-provisional
+    limitations:
+      - Sampled scalar resources in the project profile only.
+    functionalIntent:
+      - List and read component data resources.
+      - Write resources explicitly marked writable.
+      - Preserve sample timestamp, quality, and sequence metadata.
+    formalRules:
+      - Scope data resources below componentId and resourceId path parameters.
+      - Validate write requests as JSON objects containing value.
+    operationIds:
+      - listDataResources
+      - getDataResource
+      - writeDataResource
+    evidence:
+      - src/api/data.ts
+      - test/e2e/demo-flow.test.ts
+      - test/backend/live-simulation.test.ts
+
+  - id: operation-control
+    implementationStatus: partial-provisional
+    limitations:
+      - No operation modes, locking, input parameters, cancellation or execution persistence.
+    functionalIntent:
+      - Discover component operations.
+      - Start an asynchronous execution and inspect its lifecycle.
+    formalRules:
+      - Return 202 and a Location header when an execution starts.
+      - Address an execution by componentId, operationId, and executionId.
+    operationIds:
+      - listOperations
+      - startOperation
+      - getOperationExecution
+    evidence:
+      - src/api/operations.ts
+      - test/e2e/demo-flow.test.ts
+
+  - id: authentication-authorization
+    implementationStatus: partial-provisional
+    limitations:
+      - Development bearer guard only; no OAuth/OIDC or scope authorization.
+    functionalIntent:
+      - Protect every profile operation with the configured development bearer guard.
+    formalRules:
+      - Require an Authorization bearer header unless local auth is explicitly disabled.
+      - Return the common JSON error envelope for missing or invalid credentials.
+    operationIds: []
+    appliesTo: all-profile-operations
+    evidence:
+      - src/platform/auth.ts
+      - test/e2e/error-flow.test.ts
+      - test/platform/config.test.ts

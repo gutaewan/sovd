@@ -11,6 +11,12 @@ entities:
         value: 23
         unit: percent
         writable: false
+        simulation:
+          kind: sine
+          amplitude: 18
+          periodMs: 6000
+          min: 0
+          max: 100
       - id: diagnostic-mode
         name: Diagnostic mode
         value: normal
@@ -37,11 +43,41 @@ entities:
         value: 78
         unit: percent
         writable: true
+        simulation:
+          kind: linear
+          ratePerSecond: -0.1
+          min: 0
+          max: 100
       - id: pack-voltage
         name: Pack voltage
         value: 355.2
         unit: V
         writable: false
+        simulation:
+          kind: sine
+          amplitude: 2.4
+          periodMs: 8000
+      - id: cell-voltage-delta
+        name: Cell voltage delta
+        value: 0.06
+        unit: V
+        writable: false
+        simulation:
+          kind: sine
+          amplitude: 0.08
+          periodMs: 8000
+          min: 0
+    faultRules:
+      - id: cell-voltage-imbalance
+        resourceId: cell-voltage-delta
+        operator: gt
+        threshold: 0.12
+        fault:
+          id: auto-cell-voltage-imbalance
+          code: P0C01
+          name: Cell voltage imbalance
+          severity: critical
+          status: active
     operations: []
   - id: body-ecu
     type: component

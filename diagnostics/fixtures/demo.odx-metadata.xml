@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ODX MODEL-VERSION="2.2.0"
+     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xsi:noNamespaceSchemaLocation="odx.xsd">
+  <DIAG-LAYER-CONTAINER ID="DLC.DemoVehicle">
+    <SHORT-NAME>DemoVehicle</SHORT-NAME>
+    <BASE-VARIANTS>
+      <BASE-VARIANT ID="BV.CentralHpc">
+        <SHORT-NAME>Central HPC</SHORT-NAME>
+        <DIAG-DATA-DICTIONARY-SPEC>
+          <DATA-OBJECT-PROPS>
+            <DATA-OBJECT-PROP ID="DOP.CpuLoad">
+              <SHORT-NAME>CPU load</SHORT-NAME>
+              <COMPU-METHOD><CATEGORY>IDENTICAL</CATEGORY></COMPU-METHOD>
+              <DIAG-CODED-TYPE BASE-DATA-TYPE="A_FLOAT32" xsi:type="STANDARD-LENGTH-TYPE">
+                <BIT-LENGTH>32</BIT-LENGTH>
+              </DIAG-CODED-TYPE>
+              <PHYSICAL-TYPE BASE-DATA-TYPE="A_FLOAT32"/>
+              <UNIT-REF ID-REF="UNIT.CentralPercent"/>
+            </DATA-OBJECT-PROP>
+            <DATA-OBJECT-PROP ID="DOP.DiagnosticMode">
+              <SHORT-NAME>Diagnostic mode</SHORT-NAME>
+              <COMPU-METHOD><CATEGORY>IDENTICAL</CATEGORY></COMPU-METHOD>
+              <DIAG-CODED-TYPE BASE-DATA-TYPE="A_ASCIISTRING" xsi:type="STANDARD-LENGTH-TYPE">
+                <BIT-LENGTH>64</BIT-LENGTH>
+              </DIAG-CODED-TYPE>
+              <PHYSICAL-TYPE BASE-DATA-TYPE="A_ASCIISTRING"/>
+            </DATA-OBJECT-PROP>
+          </DATA-OBJECT-PROPS>
+          <DTC-DOPS/>
+          <UNIT-SPEC>
+            <UNITS>
+              <UNIT ID="UNIT.CentralPercent"><SHORT-NAME>Percent</SHORT-NAME><DISPLAY-NAME>percent</DISPLAY-NAME></UNIT>
+            </UNITS>
+          </UNIT-SPEC>
+        </DIAG-DATA-DICTIONARY-SPEC>
+        <DIAG-COMMS>
+          <DIAG-SERVICE ID="SVC.ReadCpuLoad" SEMANTIC="CURRENTDATA">
+            <SHORT-NAME>ReadCpuLoad</SHORT-NAME>
+            <REQUEST-REF ID-REF="REQ.ReadCpuLoad"/>
+            <POS-RESPONSE-REFS><POS-RESPONSE-REF ID-REF="RES.ReadCpuLoad"/></POS-RESPONSE-REFS>
+          </DIAG-SERVICE>
+          <DIAG-SERVICE ID="SVC.ReadDiagnosticMode" SEMANTIC="CURRENTDATA">
+            <SHORT-NAME>ReadDiagnosticMode</SHORT-NAME>
+            <REQUEST-REF ID-REF="REQ.ReadDiagnosticMode"/>
+            <POS-RESPONSE-REFS><POS-RESPONSE-REF ID-REF="RES.ReadDiagnosticMode"/></POS-RESPONSE-REFS>
+          </DIAG-SERVICE>
+          <DIAG-SERVICE ID="SVC.WriteDiagnosticMode" SEMANTIC="CONFIGDATA">
+            <SHORT-NAME>WriteDiagnosticMode</SHORT-NAME>
+            <REQUEST-REF ID-REF="REQ.WriteDiagnosticMode"/>
+            <POS-RESPONSE-REFS><POS-RESPONSE-REF ID-REF="RES.WriteDiagnosticMode"/></POS-RESPONSE-REFS>
+          </DIAG-SERVICE>
+          <DIAG-SERVICE ID="SVC.RunSelfTest" SEMANTIC="ROUTINE">
+            <SHORT-NAME>RunSelfTest</SHORT-NAME>
+            <REQUEST-REF ID-REF="REQ.RunSelfTest"/>
+            <POS-RESPONSE-REFS><POS-RESPONSE-REF ID-REF="RES.RunSelfTest"/></POS-RESPONSE-REFS>
+          </DIAG-SERVICE>
+        </DIAG-COMMS>
+        <REQUESTS>
+          <REQUEST ID="REQ.ReadCpuLoad"><SHORT-NAME>ReadCpuLoadRequest</SHORT-NAME></REQUEST>
+          <REQUEST ID="REQ.ReadDiagnosticMode"><SHORT-NAME>ReadDiagnosticModeRequest</SHORT-NAME></REQUEST>
+          <REQUEST ID="REQ.WriteDiagnosticMode">
+            <SHORT-NAME>WriteDiagnosticModeRequest</SHORT-NAME>
+            <PARAMS><PARAM xsi:type="VALUE"><SHORT-NAME>Mode</SHORT-NAME><DOP-REF ID-REF="DOP.DiagnosticMode"/></PARAM></PARAMS>
+          </REQUEST>
+          <REQUEST ID="REQ.RunSelfTest"><SHORT-NAME>RunSelfTestRequest</SHORT-NAME></REQUEST>
+        </REQUESTS>
+        <POS-RESPONSES>
+          <POS-RESPONSE ID="RES.ReadCpuLoad">
+            <SHORT-NAME>ReadCpuLoadResponse</SHORT-NAME>
+            <PARAMS><PARAM xsi:type="VALUE"><SHORT-NAME>CpuLoad</SHORT-NAME><DOP-REF ID-REF="DOP.CpuLoad"/></PARAM></PARAMS>
+          </POS-RESPONSE>
+          <POS-RESPONSE ID="RES.ReadDiagnosticMode">
+            <SHORT-NAME>ReadDiagnosticModeResponse</SHORT-NAME>
+            <PARAMS><PARAM xsi:type="VALUE"><SHORT-NAME>Mode</SHORT-NAME><DOP-REF ID-REF="DOP.DiagnosticMode"/></PARAM></PARAMS>
+          </POS-RESPONSE>
+          <POS-RESPONSE ID="RES.WriteDiagnosticMode"><SHORT-NAME>WriteDiagnosticModeResponse</SHORT-NAME></POS-RESPONSE>
+          <POS-RESPONSE ID="RES.RunSelfTest"><SHORT-NAME>RunSelfTestResponse</SHORT-NAME></POS-RESPONSE>
+        </POS-RESPONSES>
+      </BASE-VARIANT>
+
+      <BASE-VARIANT ID="BV.BatteryEcu">
+        <SHORT-NAME>Battery Management ECU</SHORT-NAME>
+        <DIAG-DATA-DICTIONARY-SPEC>
+          <DATA-OBJECT-PROPS>
+            <DATA-OBJECT-PROP ID="DOP.StateOfCharge">
+              <SHORT-NAME>State of charge</SHORT-NAME>
+              <COMPU-METHOD><CATEGORY>IDENTICAL</CATEGORY></COMPU-METHOD>
+              <DIAG-CODED-TYPE BASE-DATA-TYPE="A_FLOAT32" xsi:type="STANDARD-LENGTH-TYPE">
+                <BIT-LENGTH>32</BIT-LENGTH>
+              </DIAG-CODED-TYPE>
+              <PHYSICAL-TYPE BASE-DATA-TYPE="A_FLOAT32"/>
+              <UNIT-REF ID-REF="UNIT.Percent"/>
+            </DATA-OBJECT-PROP>
+            <DATA-OBJECT-PROP ID="DOP.PackVoltage">
+              <SHORT-NAME>Pack voltage</SHORT-NAME>
+              <COMPU-METHOD><CATEGORY>IDENTICAL</CATEGORY></COMPU-METHOD>
+              <DIAG-CODED-TYPE BASE-DATA-TYPE="A_FLOAT32" xsi:type="STANDARD-LENGTH-TYPE">
+                <BIT-LENGTH>32</BIT-LENGTH>
+              </DIAG-CODED-TYPE>
+              <PHYSICAL-TYPE BASE-DATA-TYPE="A_FLOAT32"/>
+              <UNIT-REF ID-REF="UNIT.Volt"/>
+            </DATA-OBJECT-PROP>
+            <DATA-OBJECT-PROP ID="DOP.CellVoltageDelta">
+              <SHORT-NAME>Cell voltage delta</SHORT-NAME>
+              <COMPU-METHOD><CATEGORY>IDENTICAL</CATEGORY></COMPU-METHOD>
+              <DIAG-CODED-TYPE BASE-DATA-TYPE="A_FLOAT32" xsi:type="STANDARD-LENGTH-TYPE">
+                <BIT-LENGTH>32</BIT-LENGTH>
+              </DIAG-CODED-TYPE>
+              <PHYSICAL-TYPE BASE-DATA-TYPE="A_FLOAT32"/>
+              <UNIT-REF ID-REF="UNIT.Volt"/>
+            </DATA-OBJECT-PROP>
+          </DATA-OBJECT-PROPS>
+          <DTC-DOPS>
+            <DTC-DOP ID="DTC-DOP.Battery">
+              <SHORT-NAME>BatteryDTCs</SHORT-NAME>
+              <DTCS>
+                <DTC ID="DTC.P0A80">
+                  <SHORT-NAME>ReplaceBatteryPack</SHORT-NAME>
+                  <TROUBLE-CODE>10846208</TROUBLE-CODE>
+                  <DISPLAY-TROUBLE-CODE>P0A80</DISPLAY-TROUBLE-CODE>
+                  <TEXT>Replace hybrid battery pack</TEXT>
+                </DTC>
+                <DTC ID="DTC.P0C01">
+                  <SHORT-NAME>CellVoltageImbalance</SHORT-NAME>
+                  <TROUBLE-CODE>10862593</TROUBLE-CODE>
+                  <DISPLAY-TROUBLE-CODE>P0C01</DISPLAY-TROUBLE-CODE>
+                  <TEXT>Cell voltage imbalance</TEXT>
+                </DTC>
+              </DTCS>
+            </DTC-DOP>
+          </DTC-DOPS>
+          <UNIT-SPEC>
+            <UNITS>
+              <UNIT ID="UNIT.Percent"><SHORT-NAME>Percent</SHORT-NAME><DISPLAY-NAME>percent</DISPLAY-NAME></UNIT>
+              <UNIT ID="UNIT.Volt"><SHORT-NAME>Volt</SHORT-NAME><DISPLAY-NAME>V</DISPLAY-NAME></UNIT>
+            </UNITS>
+          </UNIT-SPEC>
+        </DIAG-DATA-DICTIONARY-SPEC>
+        <DIAG-COMMS>
+          <DIAG-SERVICE ID="SVC.ReadSoc" SEMANTIC="CURRENTDATA">
+            <SHORT-NAME>ReadStateOfCharge</SHORT-NAME>
+            <REQUEST-REF ID-REF="REQ.ReadSoc"/>
+            <POS-RESPONSE-REFS><POS-RESPONSE-REF ID-REF="RES.ReadSoc"/></POS-RESPONSE-REFS>
+          </DIAG-SERVICE>
+          <DIAG-SERVICE ID="SVC.WriteSoc" SEMANTIC="CONFIGDATA">
+            <SHORT-NAME>WriteStateOfCharge</SHORT-NAME>
+            <REQUEST-REF ID-REF="REQ.WriteSoc"/>
+            <POS-RESPONSE-REFS><POS-RESPONSE-REF ID-REF="RES.WriteSoc"/></POS-RESPONSE-REFS>
+          </DIAG-SERVICE>
+          <DIAG-SERVICE ID="SVC.ReadPackVoltage" SEMANTIC="CURRENTDATA">
+            <SHORT-NAME>ReadPackVoltage</SHORT-NAME>
+            <REQUEST-REF ID-REF="REQ.ReadPackVoltage"/>
+            <POS-RESPONSE-REFS><POS-RESPONSE-REF ID-REF="RES.ReadPackVoltage"/></POS-RESPONSE-REFS>
+          </DIAG-SERVICE>
+          <DIAG-SERVICE ID="SVC.ReadCellVoltageDelta" SEMANTIC="CURRENTDATA">
+            <SHORT-NAME>ReadCellVoltageDelta</SHORT-NAME>
+            <REQUEST-REF ID-REF="REQ.ReadCellVoltageDelta"/>
+            <POS-RESPONSE-REFS><POS-RESPONSE-REF ID-REF="RES.ReadCellVoltageDelta"/></POS-RESPONSE-REFS>
+          </DIAG-SERVICE>
+          <DIAG-SERVICE ID="SVC.ReadDtcs" SEMANTIC="DTC">
+            <SHORT-NAME>ReadDTCInformation</SHORT-NAME>
+            <REQUEST-REF ID-REF="REQ.ReadDtcs"/>
+            <POS-RESPONSE-REFS><POS-RESPONSE-REF ID-REF="RES.ReadDtcs"/></POS-RESPONSE-REFS>
+          </DIAG-SERVICE>
+          <DIAG-SERVICE ID="SVC.ClearDtcs" SEMANTIC="DTC">
+            <SHORT-NAME>ClearDiagnosticInformation</SHORT-NAME>
+            <REQUEST-REF ID-REF="REQ.ClearDtcs"/>
+            <POS-RESPONSE-REFS><POS-RESPONSE-REF ID-REF="RES.ClearDtcs"/></POS-RESPONSE-REFS>
+          </DIAG-SERVICE>
+        </DIAG-COMMS>
+        <REQUESTS>
+          <REQUEST ID="REQ.ReadSoc"><SHORT-NAME>ReadSocRequest</SHORT-NAME></REQUEST>
+          <REQUEST ID="REQ.WriteSoc">
+            <SHORT-NAME>WriteSocRequest</SHORT-NAME>
+            <PARAMS><PARAM xsi:type="VALUE"><SHORT-NAME>Soc</SHORT-NAME><DOP-REF ID-REF="DOP.StateOfCharge"/></PARAM></PARAMS>
+          </REQUEST>
+          <REQUEST ID="REQ.ReadPackVoltage"><SHORT-NAME>ReadPackVoltageRequest</SHORT-NAME></REQUEST>
+          <REQUEST ID="REQ.ReadCellVoltageDelta"><SHORT-NAME>ReadCellVoltageDeltaRequest</SHORT-NAME></REQUEST>
+          <REQUEST ID="REQ.ReadDtcs"><SHORT-NAME>ReadDtcsRequest</SHORT-NAME></REQUEST>
+          <REQUEST ID="REQ.ClearDtcs"><SHORT-NAME>ClearDtcsRequest</SHORT-NAME></REQUEST>
+        </REQUESTS>
+        <POS-RESPONSES>
+          <POS-RESPONSE ID="RES.ReadSoc">
+            <SHORT-NAME>ReadSocResponse</SHORT-NAME>
+            <PARAMS><PARAM xsi:type="VALUE"><SHORT-NAME>Soc</SHORT-NAME><DOP-REF ID-REF="DOP.StateOfCharge"/></PARAM></PARAMS>
+          </POS-RESPONSE>
+          <POS-RESPONSE ID="RES.WriteSoc"><SHORT-NAME>WriteSocResponse</SHORT-NAME></POS-RESPONSE>
+          <POS-RESPONSE ID="RES.ReadPackVoltage">
+            <SHORT-NAME>ReadPackVoltageResponse</SHORT-NAME>
+            <PARAMS><PARAM xsi:type="VALUE"><SHORT-NAME>PackVoltage</SHORT-NAME><DOP-REF ID-REF="DOP.PackVoltage"/></PARAM></PARAMS>
+          </POS-RESPONSE>
+          <POS-RESPONSE ID="RES.ReadCellVoltageDelta">
+            <SHORT-NAME>ReadCellVoltageDeltaResponse</SHORT-NAME>
+            <PARAMS><PARAM xsi:type="VALUE"><SHORT-NAME>CellVoltageDelta</SHORT-NAME><DOP-REF ID-REF="DOP.CellVoltageDelta"/></PARAM></PARAMS>
+          </POS-RESPONSE>
+          <POS-RESPONSE ID="RES.ReadDtcs"><SHORT-NAME>ReadDtcsResponse</SHORT-NAME></POS-RESPONSE>
+          <POS-RESPONSE ID="RES.ClearDtcs"><SHORT-NAME>ClearDtcsResponse</SHORT-NAME></POS-RESPONSE>
+        </POS-RESPONSES>
+      </BASE-VARIANT>
+
+      <BASE-VARIANT ID="BV.BodyEcu">
+        <SHORT-NAME>Body Control ECU</SHORT-NAME>
+        <DIAG-DATA-DICTIONARY-SPEC>
+          <DATA-OBJECT-PROPS>
+            <DATA-OBJECT-PROP ID="DOP.DoorLockState">
+              <SHORT-NAME>Door lock state</SHORT-NAME>
+              <COMPU-METHOD><CATEGORY>IDENTICAL</CATEGORY></COMPU-METHOD>
+              <DIAG-CODED-TYPE BASE-DATA-TYPE="A_ASCIISTRING" xsi:type="STANDARD-LENGTH-TYPE">
+                <BIT-LENGTH>64</BIT-LENGTH>
+              </DIAG-CODED-TYPE>
+              <PHYSICAL-TYPE BASE-DATA-TYPE="A_ASCIISTRING"/>
+            </DATA-OBJECT-PROP>
+          </DATA-OBJECT-PROPS>
+          <DTC-DOPS/>
+        </DIAG-DATA-DICTIONARY-SPEC>
+        <DIAG-COMMS>
+          <DIAG-SERVICE ID="SVC.ReadDoorLockState" SEMANTIC="CURRENTDATA">
+            <SHORT-NAME>ReadDoorLockState</SHORT-NAME>
+            <REQUEST-REF ID-REF="REQ.ReadDoorLockState"/>
+            <POS-RESPONSE-REFS><POS-RESPONSE-REF ID-REF="RES.ReadDoorLockState"/></POS-RESPONSE-REFS>
+          </DIAG-SERVICE>
+          <DIAG-SERVICE ID="SVC.WriteDoorLockState" SEMANTIC="CONFIGDATA">
+            <SHORT-NAME>WriteDoorLockState</SHORT-NAME>
+            <REQUEST-REF ID-REF="REQ.WriteDoorLockState"/>
+            <POS-RESPONSE-REFS><POS-RESPONSE-REF ID-REF="RES.WriteDoorLockState"/></POS-RESPONSE-REFS>
+          </DIAG-SERVICE>
+        </DIAG-COMMS>
+        <REQUESTS>
+          <REQUEST ID="REQ.ReadDoorLockState"><SHORT-NAME>ReadDoorLockStateRequest</SHORT-NAME></REQUEST>
+          <REQUEST ID="REQ.WriteDoorLockState">
+            <SHORT-NAME>WriteDoorLockStateRequest</SHORT-NAME>
+            <PARAMS><PARAM xsi:type="VALUE"><SHORT-NAME>DoorLockState</SHORT-NAME><DOP-REF ID-REF="DOP.DoorLockState"/></PARAM></PARAMS>
+          </REQUEST>
+        </REQUESTS>
+        <POS-RESPONSES>
+          <POS-RESPONSE ID="RES.ReadDoorLockState">
+            <SHORT-NAME>ReadDoorLockStateResponse</SHORT-NAME>
+            <PARAMS><PARAM xsi:type="VALUE"><SHORT-NAME>DoorLockState</SHORT-NAME><DOP-REF ID-REF="DOP.DoorLockState"/></PARAM></PARAMS>
+          </POS-RESPONSE>
+          <POS-RESPONSE ID="RES.WriteDoorLockState"><SHORT-NAME>WriteDoorLockStateResponse</SHORT-NAME></POS-RESPONSE>
+        </POS-RESPONSES>
+      </BASE-VARIANT>
+    </BASE-VARIANTS>
+  </DIAG-LAYER-CONTAINER>
+</ODX>
+

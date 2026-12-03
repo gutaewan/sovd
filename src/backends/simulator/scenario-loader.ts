@@ -151,7 +151,7 @@ function parseSignalSimulation(value: unknown, path: string): SignalSimulation {
   const kind = requireString(record.kind, `${path}.kind`);
   if (kind === "linear") {
     assertOnlyKeys(record, ["kind", "ratePerSecond", "min", "max"], path);
-    return {
+    const simulation: SignalSimulation = {
       kind,
       ratePerSecond: requireNumber(record.ratePerSecond, `${path}.ratePerSecond`),
       ...(record.min === undefined
@@ -161,6 +161,8 @@ function parseSignalSimulation(value: unknown, path: string): SignalSimulation {
         ? {}
         : { max: requireNumber(record.max, `${path}.max`) }),
     };
+    assertSimulationBounds(simulation, path);
+    return simulation;
   }
   if (kind === "sine") {
     assertOnlyKeys(
@@ -172,7 +174,7 @@ function parseSignalSimulation(value: unknown, path: string): SignalSimulation {
     if (periodMs <= 0) {
       throw new Error(`${path}.periodMs must be greater than zero`);
     }
-    return {
+    const simulation: SignalSimulation = {
       kind,
       amplitude: requireNumber(record.amplitude, `${path}.amplitude`),
       periodMs,
@@ -191,8 +193,20 @@ function parseSignalSimulation(value: unknown, path: string): SignalSimulation {
         ? {}
         : { max: requireNumber(record.max, `${path}.max`) }),
     };
+    assertSimulationBounds(simulation, path);
+    return simulation;
   }
   throw new Error(`${path}.kind is invalid`);
+}
+
+function assertSimulationBounds(simulation: SignalSimulation, path: string): void {
+  if (
+    simulation.min !== undefined &&
+    simulation.max !== undefined &&
+    simulation.min > simulation.max
+  ) {
+    throw new Error(`${path}.min must be less than or equal to max`);
+  }
 }
 
 function parseDataResource(value: unknown, path: string): ScenarioDataResource {
@@ -209,15 +223,20 @@ function parseDataResource(value: unknown, path: string): ScenarioDataResource {
   if (unit !== undefined && typeof unit !== "string") {
     throw new Error(`${path}.unit must be a string when present`);
   }
+  const simulation =
+    record.simulation === undefined
+      ? undefined
+      : parseSignalSimulation(record.simulation, `${path}.simulation`);
+  if (simulation && (typeof record.value !== "number" || !Number.isFinite(record.value))) {
+    throw new Error(`${path}.value must be a finite number when simulation is present`);
+  }
   return {
     id: requireString(record.id, `${path}.id`),
     name: requireString(record.name, `${path}.name`),
     value: structuredClone(record.value),
     ...(unit === undefined ? {} : { unit }),
     writable: requireBoolean(record.writable, `${path}.writable`),
-    ...(record.simulation === undefined
-      ? {}
-      : { simulation: parseSignalSimulation(record.simulation, `${path}.simulation`) }),
+    ...(simulation === undefined ? {} : { simulation }),
   };
 }
 
@@ -306,10 +325,16 @@ function parseEntity(value: unknown, path: string): ScenarioEntity {
   assertUniqueIds(entity.faultRules, `${path}.faultRules`);
   assertUniqueIds(entity.operations, `${path}.operations`);
   const dataIds = new Set(entity.data.map((resource) => resource.id));
+  const dataById = new Map(entity.data.map((resource) => [resource.id, resource]));
   const faultIds = new Set(entity.faults.map((fault) => fault.id));
   for (const rule of entity.faultRules) {
     if (!dataIds.has(rule.resourceId)) {
       throw new Error(`${path}.faultRules references unknown data '${rule.resourceId}'`);
+    }
+    if (typeof dataById.get(rule.resourceId)?.value !== "number") {
+      throw new Error(
+        `${path}.faultRules resource '${rule.resourceId}' must have a numeric value`,
+      );
     }
     if (faultIds.has(rule.fault.id)) {
       throw new Error(`${path}.faultRules contains duplicate fault id '${rule.fault.id}'`);

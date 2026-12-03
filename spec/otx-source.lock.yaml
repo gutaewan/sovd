@@ -1,0 +1,31 @@
+schemaVersion: 1
+profile: odx-otx-import-v1
+recordedAt: 2026-12-04
+standards:
+  core:
+    id: ISO 13209-2:2022
+    title: Open Test sequence eXchange format - Core data model
+    landingPage: https://www.iso.org/standard/76976.html
+  extensions:
+    id: ASAM OTX Extensions
+    version: 3.3.0
+    releaseDate: 2025-06-10
+    landingPage: https://www.asam.net/standards/detail/otx-extensions/
+    sovdTarget: ASAM SOVD 1.0.0
+contract:
+  localDocumentPath: spec/local/otx
+  localSchemaPath: spec/local/otx/xsd
+  documentSha256: null
+  schemaSha256: null
+  status: not-vendored
+  validationLevel: not-validated
+rights:
+  licenseStatus: unverified
+  redistributionApproved: false
+  note: >-
+    Store only lawfully obtained OTX documents and XML schemata in the Git-ignored
+    local paths. Access does not imply permission to copy, modify, or redistribute.
+compatibility:
+  importProfile: spec/odx-otx-import-profile.md
+  conformanceClaim: none
+

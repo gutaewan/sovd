@@ -1,0 +1,30 @@
+schemaVersion: 1
+profile: odx-otx-import-v1
+recordedAt: 2026-12-04
+standard:
+  id: ASAM MCD-2 D
+  alias: ODX
+  version: 2.2.0
+  releaseDate: 2008-05-18
+  landingPage: https://www.asam.net/standards/detail/mcd-2-d/
+  relatedIso:
+    id: ISO 22901-1:2008
+    landingPage: https://www.iso.org/standard/41207.html
+contract:
+  localDocumentPath: spec/local/odx
+  localSchemaPath: spec/local/odx/xsd
+  documentSha256: null
+  schemaSha256: null
+  status: not-vendored
+  validationLevel: not-validated
+rights:
+  licenseStatus: unverified
+  redistributionApproved: false
+  note: >-
+    Store only lawfully obtained ODX documents and XML schemata in the Git-ignored
+    local paths. Access does not imply permission to copy, modify, or redistribute.
+compatibility:
+  importProfile: spec/odx-otx-import-profile.md
+  supportedSubset: scalar-dop-dtc-diag-service
+  conformanceClaim: none
+

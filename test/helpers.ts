@@ -39,8 +39,13 @@ export function testConfig(scenario = "scenarios/demo.yaml"): AppConfig {
   return {
     host: "127.0.0.1",
     port: 3000,
+    backendMode: "scenario",
     scenarioPath: pathFromRoot(scenario),
     coveragePath: pathFromRoot("spec/coverage.yaml"),
+    odxPath: pathFromRoot("diagnostics/fixtures/demo.odx-metadata.xml"),
+    otxPath: pathFromRoot("diagnostics/fixtures/demo.otx-metadata.xml"),
+    diagnosticBindingsPath: pathFromRoot("diagnostics/project.yaml"),
+    runtimeOverlayPath: pathFromRoot("diagnostics/runtime/demo.yaml"),
     logLevel: "silent",
     authMode: "dev",
     devToken: "test-token",
