@@ -27,7 +27,12 @@ export interface DataResource {
   value: unknown;
   unit?: string;
   writable: boolean;
+  timestamp: string;
+  quality: DataQuality;
+  sequence: number;
 }
+
+export type DataQuality = "good" | "uncertain" | "bad";
 
 export interface OperationDefinition {
   id: string;

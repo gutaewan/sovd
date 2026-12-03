@@ -1,5 +1,6 @@
 @baseUrl = http://127.0.0.1:3000
 @token = dev-token
+@subscriptionId = replace-with-created-subscription-id
 
 ### Liveness
 GET {{baseUrl}}/healthz
@@ -24,6 +25,10 @@ Authorization: Bearer {{token}}
 GET {{baseUrl}}/components/battery-ecu/data/state-of-charge
 Authorization: Bearer {{token}}
 
+### Read recent sampled history (simulator extension)
+GET {{baseUrl}}/simulator/api/components/battery-ecu/data/state-of-charge/history?limit=20
+Authorization: Bearer {{token}}
+
 ### Write a data resource
 PUT {{baseUrl}}/components/battery-ecu/data/state-of-charge
 Authorization: Bearer {{token}}
@@ -35,5 +40,41 @@ Content-Type: application/json
 
 ### Start an operation
 POST {{baseUrl}}/components/central-hpc/operations/self-test/executions
+Authorization: Bearer {{token}}
+
+### Simulator state
+GET {{baseUrl}}/simulator/api/state
+Authorization: Bearer {{token}}
+
+### Subscribe to battery samples and causal fault transitions (simulator extension)
+POST {{baseUrl}}/simulator/api/subscriptions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "componentIds": ["battery-ecu"],
+  "resourceIds": ["cell-voltage-delta"],
+  "eventTypes": ["data.sample", "fault.activated", "fault.cleared"]
+}
+
+### Read events after a cursor returned by create/events
+GET {{baseUrl}}/simulator/api/subscriptions/{{subscriptionId}}/events?afterSequence=0&limit=100
+Authorization: Bearer {{token}}
+
+### Delete a simulator subscription
+DELETE {{baseUrl}}/simulator/api/subscriptions/{{subscriptionId}}
+Authorization: Bearer {{token}}
+
+### Set an ECU offline
+PUT {{baseUrl}}/simulator/api/components/battery-ecu/behavior
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "behavior": "offline"
+}
+
+### Reset the experiment
+POST {{baseUrl}}/simulator/api/reset
 Authorization: Bearer {{token}}
 

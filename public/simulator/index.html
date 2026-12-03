@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Local control console for the SOVD proof-of-concept simulator"
+    />
+    <title>SOVD Lab Console</title>
+    <link rel="stylesheet" href="/simulator/styles.css" />
+    <script src="/simulator/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to experiment controls</a>
+
+    <header class="app-header">
+      <div class="brand-block">
+        <p class="eyebrow">Vehicle diagnostics sandbox</p>
+        <h1>SOVD Lab Console</h1>
+        <p class="subtitle">Control the simulator. Observe the diagnostic surface.</p>
+      </div>
+
+      <form id="connection-form" class="connection-form">
+        <label for="token-input">Development bearer token</label>
+        <div class="connection-row">
+          <input
+            id="token-input"
+            name="token"
+            type="password"
+            placeholder="dev-token"
+            autocomplete="current-password"
+            spellcheck="false"
+          />
+          <button class="button button-primary" type="submit">Connect</button>
+        </div>
+        <div id="connection-status" class="connection-status" role="status">
+          <span class="status-dot status-idle" aria-hidden="true"></span>
+          <span>Not connected</span>
+        </div>
+      </form>
+    </header>
+
+    <section class="experiment-bar" aria-label="Experiment summary">
+      <div class="metric">
+        <span class="metric-label">Scenario</span>
+        <strong id="scenario-name">—</strong>
+      </div>
+      <div class="metric">
+        <span class="metric-label">Revision</span>
+        <strong id="scenario-revision">—</strong>
+      </div>
+      <div class="metric metric-time">
+        <span class="metric-label">Simulator time</span>
+        <strong id="simulator-time">—</strong>
+      </div>
+      <div class="experiment-actions">
+        <button id="refresh-button" class="button" type="button" disabled>Refresh</button>
+        <button id="reset-button" class="button button-danger" type="button" disabled>
+          Reset scenario
+        </button>
+      </div>
+    </section>
+
+    <main id="main-content" class="workspace">
+      <nav class="panel component-panel" aria-labelledby="components-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">Topology</p>
+            <h2 id="components-heading">Components</h2>
+          </div>
+          <span id="component-count" class="count-badge">0</span>
+        </div>
+        <div id="component-list" class="component-list">
+          <p class="empty-copy">Connect to load the simulated vehicle.</p>
+        </div>
+      </nav>
+
+      <section class="panel detail-panel" aria-labelledby="detail-heading">
+        <div id="component-detail" class="detail-content">
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">◇</div>
+            <h2 id="detail-heading">Experiment controls</h2>
+            <p>
+              Enter the development token, connect, then select a component to change
+              its behavior and diagnostic state.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel activity-panel" aria-labelledby="activity-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="panel-kicker">Observation</p>
+            <h2 id="activity-heading">Activity</h2>
+          </div>
+          <button id="clear-log-button" class="text-button" type="button">Clear</button>
+        </div>
+        <ol id="activity-log" class="activity-log">
+          <li class="empty-copy">Requests and experiment changes appear here.</li>
+        </ol>
+      </aside>
+    </main>
+
+    <div id="announcer" class="sr-only" aria-live="polite"></div>
+  </body>
+</html>
+

@@ -1,7 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { parse } from "yaml";
 import type {
-  DataResource,
   EntityType,
   Fault,
   OperationDefinition,
@@ -14,13 +13,49 @@ export interface ScenarioOperation extends OperationDefinition {
   result?: unknown;
 }
 
+export type SignalSimulation =
+  | {
+      kind: "linear";
+      ratePerSecond: number;
+      min?: number;
+      max?: number;
+    }
+  | {
+      kind: "sine";
+      amplitude: number;
+      periodMs: number;
+      phaseRadians?: number;
+      min?: number;
+      max?: number;
+    };
+
+export interface ScenarioDataResource {
+  id: string;
+  name: string;
+  value: unknown;
+  unit?: string;
+  writable: boolean;
+  simulation?: SignalSimulation;
+}
+
+export type FaultRuleOperator = "gt" | "gte" | "lt" | "lte";
+
+export interface ScenarioFaultRule {
+  id: string;
+  resourceId: string;
+  operator: FaultRuleOperator;
+  threshold: number;
+  fault: Fault;
+}
+
 export interface ScenarioEntity {
   id: string;
   type: EntityType;
   name: string;
   behavior: ScenarioBehavior;
   faults: Fault[];
-  data: DataResource[];
+  data: ScenarioDataResource[];
+  faultRules: ScenarioFaultRule[];
   operations: ScenarioOperation[];
 }
 
@@ -57,6 +92,13 @@ function requireString(value: unknown, path: string): string {
 function requireBoolean(value: unknown, path: string): boolean {
   if (typeof value !== "boolean") {
     throw new Error(`${path} must be a boolean`);
+  }
+  return value;
+}
+
+function requireNumber(value: unknown, path: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    throw new Error(`${path} must be a finite number`);
   }
   return value;
 }
@@ -104,9 +146,62 @@ function parseFault(value: unknown, path: string): Fault {
   };
 }
 
-function parseDataResource(value: unknown, path: string): DataResource {
+function parseSignalSimulation(value: unknown, path: string): SignalSimulation {
   const record = requireRecord(value, path);
-  assertOnlyKeys(record, ["id", "name", "value", "unit", "writable"], path);
+  const kind = requireString(record.kind, `${path}.kind`);
+  if (kind === "linear") {
+    assertOnlyKeys(record, ["kind", "ratePerSecond", "min", "max"], path);
+    return {
+      kind,
+      ratePerSecond: requireNumber(record.ratePerSecond, `${path}.ratePerSecond`),
+      ...(record.min === undefined
+        ? {}
+        : { min: requireNumber(record.min, `${path}.min`) }),
+      ...(record.max === undefined
+        ? {}
+        : { max: requireNumber(record.max, `${path}.max`) }),
+    };
+  }
+  if (kind === "sine") {
+    assertOnlyKeys(
+      record,
+      ["kind", "amplitude", "periodMs", "phaseRadians", "min", "max"],
+      path,
+    );
+    const periodMs = requireNumber(record.periodMs, `${path}.periodMs`);
+    if (periodMs <= 0) {
+      throw new Error(`${path}.periodMs must be greater than zero`);
+    }
+    return {
+      kind,
+      amplitude: requireNumber(record.amplitude, `${path}.amplitude`),
+      periodMs,
+      ...(record.phaseRadians === undefined
+        ? {}
+        : {
+            phaseRadians: requireNumber(
+              record.phaseRadians,
+              `${path}.phaseRadians`,
+            ),
+          }),
+      ...(record.min === undefined
+        ? {}
+        : { min: requireNumber(record.min, `${path}.min`) }),
+      ...(record.max === undefined
+        ? {}
+        : { max: requireNumber(record.max, `${path}.max`) }),
+    };
+  }
+  throw new Error(`${path}.kind is invalid`);
+}
+
+function parseDataResource(value: unknown, path: string): ScenarioDataResource {
+  const record = requireRecord(value, path);
+  assertOnlyKeys(
+    record,
+    ["id", "name", "value", "unit", "writable", "simulation"],
+    path,
+  );
   if (!("value" in record)) {
     throw new Error(`${path}.value is required`);
   }
@@ -120,6 +215,29 @@ function parseDataResource(value: unknown, path: string): DataResource {
     value: structuredClone(record.value),
     ...(unit === undefined ? {} : { unit }),
     writable: requireBoolean(record.writable, `${path}.writable`),
+    ...(record.simulation === undefined
+      ? {}
+      : { simulation: parseSignalSimulation(record.simulation, `${path}.simulation`) }),
+  };
+}
+
+function parseFaultRule(value: unknown, path: string): ScenarioFaultRule {
+  const record = requireRecord(value, path);
+  assertOnlyKeys(
+    record,
+    ["id", "resourceId", "operator", "threshold", "fault"],
+    path,
+  );
+  const operator = requireString(record.operator, `${path}.operator`);
+  if (operator !== "gt" && operator !== "gte" && operator !== "lt" && operator !== "lte") {
+    throw new Error(`${path}.operator is invalid`);
+  }
+  return {
+    id: requireString(record.id, `${path}.id`),
+    resourceId: requireString(record.resourceId, `${path}.resourceId`),
+    operator,
+    threshold: requireNumber(record.threshold, `${path}.threshold`),
+    fault: parseFault(record.fault, `${path}.fault`),
   };
 }
 
@@ -142,7 +260,16 @@ function parseEntity(value: unknown, path: string): ScenarioEntity {
   const record = requireRecord(value, path);
   assertOnlyKeys(
     record,
-    ["id", "type", "name", "behavior", "faults", "data", "operations"],
+    [
+      "id",
+      "type",
+      "name",
+      "behavior",
+      "faults",
+      "data",
+      "faultRules",
+      "operations",
+    ],
     path,
   );
   const type = requireString(record.type, `${path}.type`);
@@ -164,13 +291,31 @@ function parseEntity(value: unknown, path: string): ScenarioEntity {
     data: requireArray(record.data, `${path}.data`).map((item, index) =>
       parseDataResource(item, `${path}.data[${index}]`),
     ),
+    faultRules:
+      record.faultRules === undefined
+        ? []
+        : requireArray(record.faultRules, `${path}.faultRules`).map((item, index) =>
+            parseFaultRule(item, `${path}.faultRules[${index}]`),
+          ),
     operations: requireArray(record.operations, `${path}.operations`).map(
       (item, index) => parseOperation(item, `${path}.operations[${index}]`),
     ),
   };
   assertUniqueIds(entity.faults, `${path}.faults`);
   assertUniqueIds(entity.data, `${path}.data`);
+  assertUniqueIds(entity.faultRules, `${path}.faultRules`);
   assertUniqueIds(entity.operations, `${path}.operations`);
+  const dataIds = new Set(entity.data.map((resource) => resource.id));
+  const faultIds = new Set(entity.faults.map((fault) => fault.id));
+  for (const rule of entity.faultRules) {
+    if (!dataIds.has(rule.resourceId)) {
+      throw new Error(`${path}.faultRules references unknown data '${rule.resourceId}'`);
+    }
+    if (faultIds.has(rule.fault.id)) {
+      throw new Error(`${path}.faultRules contains duplicate fault id '${rule.fault.id}'`);
+    }
+    faultIds.add(rule.fault.id);
+  }
   return entity;
 }
 

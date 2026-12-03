@@ -10,6 +10,11 @@ import type {
   Fault,
   OperationDefinition,
 } from "../../core/types.ts";
+import type {
+  FaultInjection,
+  SimulatorControl,
+  SimulatorSnapshot,
+} from "./control.ts";
 import type { Scenario, ScenarioEntity, ScenarioOperation } from "./scenario-loader.ts";
 
 interface StoredExecution {
@@ -18,18 +23,20 @@ interface StoredExecution {
   result?: unknown;
 }
 
-export class SimulatorBackend implements DiagnosticBackend {
+export class SimulatorBackend implements DiagnosticBackend, SimulatorControl {
+  readonly #initialScenario: Scenario;
   readonly #entities: Map<string, ScenarioEntity>;
   readonly #executions = new Map<string, StoredExecution>();
   readonly #clock: Clock;
   readonly #ids: IdGenerator;
+  #revision = 0;
 
   constructor(scenario: Scenario, clock: Clock, ids: IdGenerator) {
-    this.#entities = new Map(
-      structuredClone(scenario.entities).map((entity) => [entity.id, entity]),
-    );
+    this.#initialScenario = structuredClone(scenario);
+    this.#entities = new Map();
     this.#clock = clock;
     this.#ids = ids;
+    this.#restoreEntities();
   }
 
   async listEntities(): Promise<Entity[]> {
@@ -61,6 +68,7 @@ export class SimulatorBackend implements DiagnosticBackend {
       throw new BackendError("not_found", `Fault '${faultId}' was not found`);
     }
     entity.faults.splice(index, 1);
+    this.#revision += 1;
   }
 
   async listDataResources(entityId: string): Promise<DataResource[]> {
@@ -90,6 +98,7 @@ export class SimulatorBackend implements DiagnosticBackend {
       );
     }
     resource.value = structuredClone(value);
+    this.#revision += 1;
     return structuredClone(resource);
   }
 
@@ -119,6 +128,7 @@ export class SimulatorBackend implements DiagnosticBackend {
         ? {}
         : { result: structuredClone(operation.result) }),
     });
+    this.#revision += 1;
     return structuredClone(execution);
   }
 
@@ -136,14 +146,77 @@ export class SimulatorBackend implements DiagnosticBackend {
     ) {
       throw new BackendError("not_found", `Execution '${executionId}' was not found`);
     }
-    if (stored.execution.state === "running" && this.#clock.now().getTime() >= stored.completeAt) {
-      stored.execution.state = "succeeded";
-      stored.execution.completedAt = this.#clock.now().toISOString();
-      if (stored.result !== undefined) {
-        stored.execution.result = structuredClone(stored.result);
-      }
-    }
+    this.#refreshExecution(stored);
     return structuredClone(stored.execution);
+  }
+
+  snapshot(): SimulatorSnapshot {
+    for (const stored of this.#executions.values()) {
+      this.#refreshExecution(stored);
+    }
+    return {
+      scenarioName: this.#initialScenario.name,
+      revision: this.#revision,
+      currentTime: this.#clock.now().toISOString(),
+      entities: structuredClone([...this.#entities.values()]),
+      executions: structuredClone(
+        [...this.#executions.values()].map((stored) => stored.execution),
+      ),
+    };
+  }
+
+  reset(): SimulatorSnapshot {
+    this.#restoreEntities();
+    this.#executions.clear();
+    this.#revision += 1;
+    return this.snapshot();
+  }
+
+  setBehavior(
+    entityId: string,
+    behavior: ScenarioEntity["behavior"],
+  ): SimulatorSnapshot {
+    this.#findEntity(entityId).behavior = behavior;
+    this.#revision += 1;
+    return this.snapshot();
+  }
+
+  injectFault(entityId: string, fault: FaultInjection): SimulatorSnapshot {
+    const entity = this.#findEntity(entityId);
+    entity.faults.push({
+      id: this.#ids.next("fault"),
+      code: fault.code,
+      name: fault.name,
+      severity: fault.severity,
+      status: fault.status,
+    });
+    this.#revision += 1;
+    return this.snapshot();
+  }
+
+  removeFault(entityId: string, faultId: string): SimulatorSnapshot {
+    const entity = this.#findEntity(entityId);
+    const index = entity.faults.findIndex((fault) => fault.id === faultId);
+    if (index < 0) {
+      throw new BackendError("not_found", `Fault '${faultId}' was not found`);
+    }
+    entity.faults.splice(index, 1);
+    this.#revision += 1;
+    return this.snapshot();
+  }
+
+  overrideData(entityId: string, resourceId: string, value: unknown): SimulatorSnapshot {
+    const entity = this.#findEntity(entityId);
+    const resource = this.#findDataResource(entity, resourceId);
+    if (this.#valueKind(resource.value) !== this.#valueKind(value)) {
+      throw new BackendError(
+        "invalid_argument",
+        `Data resource '${resourceId}' requires a ${this.#valueKind(resource.value)} value`,
+      );
+    }
+    resource.value = structuredClone(value);
+    this.#revision += 1;
+    return this.snapshot();
   }
 
   #findEntity(entityId: string): ScenarioEntity {
@@ -186,6 +259,25 @@ export class SimulatorBackend implements DiagnosticBackend {
       availability: entity.behavior === "offline" ? "offline" : "online",
       capabilities: ["faults", "data", "operations"],
     };
+  }
+
+  #restoreEntities(): void {
+    this.#entities.clear();
+    for (const entity of structuredClone(this.#initialScenario.entities)) {
+      this.#entities.set(entity.id, entity);
+    }
+  }
+
+  #refreshExecution(stored: StoredExecution): void {
+    if (stored.execution.state !== "running" || this.#clock.now().getTime() < stored.completeAt) {
+      return;
+    }
+    stored.execution.state = "succeeded";
+    stored.execution.completedAt = this.#clock.now().toISOString();
+    if (stored.result !== undefined) {
+      stored.execution.result = structuredClone(stored.result);
+    }
+    this.#revision += 1;
   }
 
   #valueKind(value: unknown): string {

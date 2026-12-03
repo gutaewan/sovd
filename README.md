@@ -11,6 +11,7 @@ ISO 17978 계열의 Service-Oriented Vehicle Diagnostics 개념을 실험하기 
 
 - SOVD 스타일 HTTP 요청·응답 경계 검증
 - component, fault, data, operation 흐름 시연
+- 시간에 따라 변하는 측정값, 이력과 fault 인과관계 시연
 - 정상·offline·timeout 차량 상태의 반복 가능한 재현
 - 실제 차량 adapter와 분리된 애플리케이션 구조 검증
 
@@ -36,6 +37,15 @@ curl http://127.0.0.1:3000/healthz
 curl -H 'Authorization: Bearer dev-token' \
   http://127.0.0.1:3000/components
 ```
+
+브라우저에서는 다음 로컬 콘솔을 연다.
+
+```text
+http://127.0.0.1:3000/simulator
+```
+
+기본 token은 `dev-token`이다. UI는 token을 URL이나 장기 저장소에 넣지 않고 현재
+브라우저 tab의 `sessionStorage`에만 보관한다.
 
 프로덕션 형태의 빌드 결과를 실행하려면 다음 명령을 사용한다.
 
@@ -72,6 +82,20 @@ npm start
 - data resource 목록·상세·쓰기
 - operation 목록·실행 시작·실행 상태 조회
 
+data resource 응답은 현재 `value`와 함께 `timestamp`, `quality`, `sequence`를 제공한다.
+이는 연속 물리량을 디지털 표본으로 표현하기 위한 PoC 메타데이터다.
+
+실험 제어면은 표준 API와 분리된 `/simulator/api/*` 아래에 있다. UI에서 다음 작업을
+수행할 수 있다.
+
+- component를 online, offline, timeout 상태로 전환
+- fault 주입과 강제 제거
+- read-only sensor를 포함한 data 값 override
+- 실시간 측정값 차트와 최대 240개 표본의 process-local 이력 조회
+- cursor 기반 simulator event subscription으로 표본과 fault 전이 관찰
+- 기존 진단 API를 통한 operation 시작과 실행 상태 관찰
+- 전체 simulator 상태를 YAML 원본으로 reset
+
 이 경로들은 공식 OpenAPI를 연결하기 전의 PoC 프로파일이다. ISO 경로와 완전히
 일치한다고 가정하면 안 된다.
 
@@ -103,6 +127,8 @@ src/api/              HTTP routing, 인증 적용과 오류 응답
 src/core/             전송·프로토콜 독립 port와 operation service
 src/backends/         진단 backend 구현
 src/platform/         설정, clock, ID, 인증과 logging
+src/simulator-ui/     정적 UI와 simulator 전용 control API
+public/simulator/     buildless HTML, CSS와 JavaScript
 scenarios/            재현 가능한 가상 차량 상태
 test/                 계약, backend 공통 계약, E2E 테스트
 examples/             수동 확인용 요청
@@ -139,11 +165,32 @@ SCENARIO_PATH=scenarios/operation-timeout.yaml npm run dev
 시뮬레이터 우선 결정은
 [`ADR-0002`](docs/adr/0002-simulator-first.md)에 설명한다.
 
+Control API는 기존 bearer 인증과 same-origin 정책을 사용하며 `/capabilities`나
+`spec/coverage.yaml`에 광고하지 않는다. 따라서 실험용 제어 기능이 SOVD 표준 API로
+오인되지 않는다.
+
+기본 시나리오의 numeric resource는 주입된 clock을 기준으로 500 ms마다 표본을 만든다.
+CPU load와 pack voltage는 sine waveform, state of charge는 linear waveform으로 변한다.
+각 표본에는 단조 증가하는 sequence, ISO timestamp와 quality가 붙고 최근 240개를
+ring buffer에 보관한다. `cell-voltage-delta`가 설정된 임계치를 넘으면 `P0C01` fault가
+자동 활성화되고 정상 범위로 돌아오면 자동 해제된다.
+
+다음 경로는 이 동작을 관찰하기 위한 **simulator 전용 확장**이다.
+
+- `GET /simulator/api/components/:componentId/data/:resourceId/history`
+- `POST /simulator/api/subscriptions`
+- `GET /simulator/api/subscriptions/:subscriptionId/events`
+- `DELETE /simulator/api/subscriptions/:subscriptionId`
+
+subscription은 bearer 인증을 유지하기 위해 cursor 이후의 event를 짧게 polling하는
+방식이다. ISO 17978의 trigger/subscription 계약과 transport 적합성을 주장하지 않는다.
+
 ## 현재 제외 범위
 
 - 실제 UDS/DoIP 통신
 - software update, configuration과 bulk data
-- logging, scripts와 subscriptions
+- logging과 scripts
+- 공식 ISO trigger/subscription 경로와 transport 적합성
 - 영속 데이터베이스와 별도 worker
 - 프로덕션 OAuth/OIDC 서버
 - ISO 적합성 인증

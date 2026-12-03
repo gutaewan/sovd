@@ -25,6 +25,11 @@ PoC는 먼저 다음 사항을 검증해야 한다.
 - 각 테스트는 독립된 simulator 상태에서 시작한다.
 - backend 경계는 작은 capability interface를 조합한다.
 - 모든 후속 backend는 동일한 backend contract test를 통과해야 한다.
+- simulator control API는 별도 interface로 제공하며 표준 diagnostic capability에 섞지 않는다.
+- numeric resource는 주입된 clock으로 500 ms 간격의 결정적 표본을 생성할 수 있다.
+- 표본은 `timestamp`, `quality`, `sequence`를 가지며 resource별 ring buffer에 보관한다.
+- 측정값 임계치와 fault 활성화·해제를 시나리오 규칙으로 연결한다.
+- simulator 전용 subscription은 filter와 cursor 기반 event 조회로 구현한다.
 
 ## 결과
 
@@ -34,12 +39,16 @@ PoC는 먼저 다음 사항을 검증해야 한다.
 - timeout과 offline 상태를 결정적으로 재현할 수 있다.
 - UDS/DoIP adapter 개발 전에 port의 적절성을 검증할 수 있다.
 - CI와 수동 데모가 같은 차량 상태를 공유한다.
+- UI에서 실패 상태를 주입하고 진단 API의 반응을 즉시 관찰할 수 있다.
+- sleep 없이 waveform, 측정 이력과 자동 fault 인과관계를 검증할 수 있다.
 
 ### 비용과 제약
 
 - 실제 network 지연, session, 보안 접근과 ECU별 특성을 완전히 재현하지 못한다.
 - simulator가 실제 차량보다 이상적으로 동작할 위험이 있다.
 - process 재시작 후 상태가 유지되지 않는다.
+- 이력, subscription과 event journal은 process-local이며 크기가 제한된다.
+- simulator subscription API는 ISO 17978 trigger/subscription transport 적합성을 주장하지 않는다.
 
 실패 시나리오와 backend contract test로 이 한계를 명시적으로 관리한다.
 

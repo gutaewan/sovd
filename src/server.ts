@@ -8,6 +8,7 @@ import { installErrorHandler } from "./api/errors.ts";
 import { registerFaultRoutes } from "./api/faults.ts";
 import { registerOperationRoutes } from "./api/operations.ts";
 import { SimulatorBackend } from "./backends/simulator/index.ts";
+import type { SimulatorControl } from "./backends/simulator/control.ts";
 import { loadScenario } from "./backends/simulator/scenario-loader.ts";
 import type { DiagnosticBackend } from "./core/backend.ts";
 import { OperationService } from "./core/operation-service.ts";
@@ -17,6 +18,10 @@ import { systemClock } from "./platform/clock.ts";
 import { loadConfig, type AppConfig } from "./platform/config.ts";
 import { uuidGenerator } from "./platform/ids.ts";
 import { createLoggerOptions } from "./platform/logging.ts";
+import {
+  registerSimulatorControlRoutes,
+  registerSimulatorStaticRoutes,
+} from "./simulator-ui/routes.ts";
 
 export interface BuildServerOptions {
   config?: AppConfig;
@@ -26,6 +31,7 @@ export interface BuildServerOptions {
   ids?: IdGenerator;
   logger?: boolean;
   backendName?: string;
+  simulatorControl?: SimulatorControl;
 }
 
 export async function buildServer(options: BuildServerOptions = {}): Promise<FastifyInstance> {
@@ -33,15 +39,24 @@ export async function buildServer(options: BuildServerOptions = {}): Promise<Fas
   const clock = options.clock ?? systemClock;
   const ids = options.ids ?? uuidGenerator;
   const coverage = options.coverage ?? (await loadCoverage(config.coveragePath));
-  const backend =
-    options.backend ??
-    new SimulatorBackend(await loadScenario(config.scenarioPath), clock, ids);
+  let backend = options.backend;
+  let simulatorControl = options.simulatorControl;
+  if (!backend) {
+    const simulator = new SimulatorBackend(
+      await loadScenario(config.scenarioPath),
+      clock,
+      ids,
+    );
+    backend = simulator;
+    simulatorControl = simulator;
+  }
 
   const app = Fastify({
     logger: options.logger === false ? false : createLoggerOptions(config.logLevel),
     genReqId: () => randomUUID(),
   });
   installErrorHandler(app);
+  registerSimulatorStaticRoutes(app);
 
   app.get("/healthz", async () => ({ status: "ok" }));
   const backendName = options.backendName ?? (options.backend ? "custom" : "simulator");
@@ -55,6 +70,9 @@ export async function buildServer(options: BuildServerOptions = {}): Promise<Fas
     registerFaultRoutes(protectedApi, backend);
     registerDataRoutes(protectedApi, backend);
     registerOperationRoutes(protectedApi, operations);
+    if (simulatorControl) {
+      registerSimulatorControlRoutes(protectedApi, simulatorControl);
+    }
   });
 
   return app;

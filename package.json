@@ -12,8 +12,9 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "node --env-file-if-exists=.env dist/main.js",
     "typecheck": "tsc -p tsconfig.json",
+    "ui:check": "node --check public/simulator/app.js",
     "test": "node --test --test-reporter=spec \"test/**/*.test.ts\"",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check": "npm run typecheck && npm run ui:check && npm test && npm run build"
   },
   "dependencies": {
     "fastify": "^5.12.8",

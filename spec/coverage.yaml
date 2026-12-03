@@ -52,6 +52,9 @@ operations:
     status: simulated
   - id: configureEntity
     status: deferred
+  - id: manageTriggersAndSubscriptions
+    status: deferred
+    note: simulator-only cursor subscriptions are not advertised as ISO SOVD capability
   - id: softwareUpdate
     status: excluded
   - id: bulkData
